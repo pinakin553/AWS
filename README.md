@@ -94,4 +94,46 @@ This document contains **scenario-based AWS VPC questions** for hands-on, Princi
 ## Q30. How do you implement private connectivity to SaaS vendors from multiple VPCs/accounts?  
 - Use **Interface Endpoints (PrivateLink)** or VPN connections, centralize endpoints in a hub VPC, and share via RAM with proper policies.
 
+
+## 📌 Types of VPC Endpoints
+
+| Endpoint Type   | Works With                  | Config Style       | Cost            | Example Services                |
+|-----------------|-----------------------------|--------------------|-----------------|---------------------------------|
+| **Gateway**     | S3, DynamoDB                | Route Table entry  | Free            | S3, DynamoDB                    |
+| **Interface**   | Most AWS APIs, SaaS, KMS    | ENI + SecurityGrp  | Hourly + per GB | SQS, Lambda, KMS, SecretsMgr    |
+
+
+## Q31. You have an application running in a **private subnet** of a VPC. The app must:  
+- Store and retrieve files from **S3**  
+- Read messages from an **SQS queue**  
+All traffic should remain **private (no internet/NAT)**.  
+
+**Answer:**  
+- **S3 → Gateway Endpoint** (attach to route table).  
+- **SQS → Interface Endpoint** (creates ENI in subnet).  
+  
+## Q32. Your app in a private subnet needs to:  
+- Read/write data to **DynamoDB**  
+- Use **KMS** for encryption before storing items  
+
+**Answer:**  
+- **DynamoDB → Gateway Endpoint**  
+- **KMS → Interface Endpoint**  
+
+
+## Q33. A batch system in a private subnet must:  
+- Upload results to **S3**  
+- Asynchronously **invoke AWS Lambda** functions  
+
+**Answer:**  
+- **S3 → Gateway Endpoint**  
+- **Lambda → Interface Endpoint**  
+
+## Q34. Your company consumes a **third-party SaaS API** (via AWS PrivateLink).  
+It also fetches configs from **Secrets Manager**.  
+
+**Answer:**  
+- **SaaS API → Interface Endpoint (via PrivateLink)**  
+- **Secrets Manager → Interface Endpoint**  
+
 ---
